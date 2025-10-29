@@ -24,6 +24,7 @@ export default async function Home({ searchParams }) {
   const sp = await searchParams;
   const category = sp?.get?.("category") ?? "10";
   const limit = sp?.get?.("limit") ?? "10";
+  const difficulty = sp?.get?.("difficulty") ?? "medium";
 
   const data = await fetchQuestions(category, limit);
 
@@ -37,8 +38,12 @@ export default async function Home({ searchParams }) {
           <input name="category" defaultValue={category} placeholder="ej: science" />
         </label>
         <label>
-          Límite:{" "}
+          Cantidad:{" "}
           <input name="limit" defaultValue={limit} />
+        </label>
+        <label>
+          Dificultad:{" "}
+          <input name="difficulty" defaultValue={difficulty} />
         </label>
         <button type="submit">Consultar</button>
       </form>
