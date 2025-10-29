@@ -1,14 +1,14 @@
 import { headers } from "next/headers";
 
 // Server-side fetch a tu API interna con URL absoluta construida desde el request
-async function fetchQuestions(category = "", limit = "10") {
+async function fetchQuestions(category = "10", limit = "10") {
   const qs = new URLSearchParams({ category, limit });
 
   const hdrs = await headers();
   const host = hdrs.get("host");
   const protocol = host?.includes("localhost") ? "http" : "https";
   const base = `${protocol}://${host}`;
-
+  console.log(`${base}/api/questions?${qs.toString()}`)
   const res = await fetch(`${base}/api/questions?${qs.toString()}`, {
     cache: "no-store",
   });
@@ -22,7 +22,7 @@ async function fetchQuestions(category = "", limit = "10") {
 export default async function Home({ searchParams }) {
   // ⬇️ searchParams ahora es Promise<ReadonlyURLSearchParams>
   const sp = await searchParams;
-  const category = sp?.get?.("category") ?? "";
+  const category = sp?.get?.("category") ?? "10";
   const limit = sp?.get?.("limit") ?? "10";
 
   const data = await fetchQuestions(category, limit);
