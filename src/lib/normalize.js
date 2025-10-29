@@ -1,28 +1,20 @@
-// Adaptá este normalizador a tu esquema real de la API.
-// La idea es dejar un shape estable para el front futuro.
+// Para Open Trivia DB: { response_code, results: [ { question, correct_answer, incorrect_answers, ... } ] }
+
 export function normalizeQuestions(payload) {
-  // Ejemplos de formas comunes de APIs:
-  // { results: [ { id, question, options, answer } ] }
-  // o { data: [ ... ] }
   const items = payload?.results || payload?.data || payload || [];
 
   return items.map((q, i) => {
-    // Ajustá las claves según tu API real:
+    const opciones = Array.isArray(q?.incorrect_answers)
+      ? [...q.incorrect_answers, q.correct_answer]
+      : [q.correct_answer].filter(Boolean);
+
     return {
-      id: String(q.id ?? i),
-      prompt: q.question || q.prompt || q.text || "",
-      choices: q.options || q.choices || [],
-      // Podés guardar el índice o el valor; acá probamos ambas posibilidades
-      correctIndex:
-        typeof q.correctIndex === "number"
-          ? q.correctIndex
-          : Array.isArray(q.options)
-            ? q.options.findIndex(opt => opt === q.answer || opt?.value === q.answer)
-            : null,
-      category: q.category || null,
-      difficulty: q.difficulty || null,
-      // guarda campo crudo por si después lo necesitás
-      raw: q,
+      // id: String(i),
+      pregunta: q?.question || "",
+      opciones,
+      correcta: q?.correct_answer ?? null, // útil si después querés marcar la correcta
+      categoria: q?.category ?? null,
+      dificultad: q?.difficulty ?? null,
     };
   });
 }
