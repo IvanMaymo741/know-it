@@ -1,32 +1,45 @@
 import { headers } from "next/headers";
 
-// Server-side fetch a tu API interna con URL absoluta construida desde el request
-async function fetchQuestions(category = "10", limit = "10") {
-  const qs = new URLSearchParams({ category, limit });
-
+async function fetchQuestions(category = "10", limit = "10", difficulty = "medium") {
+  const qs = new URLSearchParams({ category, limit, difficulty });
   const hdrs = await headers();
   const host = hdrs.get("host");
   const protocol = host?.includes("localhost") ? "http" : "https";
   const base = `${protocol}://${host}`;
-  console.log(`${base}/api/questions?${qs.toString()}`)
-  const res = await fetch(`${base}/api/questions?${qs.toString()}`, {
-    cache: "no-store",
-  });
-
-  if (!res.ok) {
-    return { error: true, status: res.status, text: await res.text() };
-  }
+  const res = await fetch(`${base}/api/questions?${qs.toString()}`, { cache: "no-store" });
+  if (!res.ok) return { error: true, status: res.status, text: await res.text() };
   return res.json();
 }
 
 export default async function Home({ searchParams }) {
-  // ⬇️ searchParams ahora es Promise<ReadonlyURLSearchParams>
-  const sp = await searchParams;
-  const category = sp?.get?.("category") ?? "10";
-  const limit = sp?.get?.("limit") ?? "10";
-  const difficulty = sp?.get?.("difficulty") ?? "medium";
+  const spRaw = await searchParams;
+  const spObj =
+    spRaw && typeof spRaw.entries === "function"
+      ? Object.fromEntries(spRaw)
+      : (spRaw ?? {});
 
-  const data = await fetchQuestions(category, limit);
+  const category   = spObj.category   ?? "10";
+  const limit      = spObj.limit      ?? "10";
+  const difficulty = spObj.difficulty ?? "medium";
+
+  const categories = [
+    {id: "9", name: "Conocimiento General"},
+    { id: "10", name: "Libros" },
+    { id: "11", name: "Peliculas" },
+    { id: "12", name: "Musica" },
+    { id: "13", name: "Arte" },
+    { id: "14", name: "Television" },
+    { id: "23", name: "Historia" },
+    { id: "25", name: "Arte" },
+  ];
+
+  const difficulties = [
+    { id: "easy", name: "Fácil" },
+    { id: "medium", name: "Media" },
+    { id: "hard", name: "Difícil" },
+  ];
+
+  const data = await fetchQuestions(category, limit, difficulty);
 
   return (
     <main style={{ padding: 16 }}>
@@ -35,16 +48,27 @@ export default async function Home({ searchParams }) {
       <form action="/" method="GET" style={{ display: "grid", gap: 8, maxWidth: 480, marginBottom: 16 }}>
         <label>
           Categoría:{" "}
-          <input name="category" defaultValue={category} placeholder="ej: science" />
+          <select name="category" defaultValue={category}>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
         </label>
+
         <label>
           Cantidad:{" "}
           <input name="limit" defaultValue={limit} />
         </label>
+
         <label>
           Dificultad:{" "}
-          <input name="difficulty" defaultValue={difficulty} />
+          <select name="difficulty" defaultValue={difficulty}>
+            {difficulties.map((d) => (
+              <option key={d.id} value={d.id}>{d.name}</option>
+            ))}
+          </select>
         </label>
+
         <button type="submit">Consultar</button>
       </form>
 

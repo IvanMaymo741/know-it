@@ -9,10 +9,9 @@ export function normalizeQuestions(payload) {
       : [q.correct_answer].filter(Boolean);
 
     return {
-      // id: String(i),
       pregunta: q?.question || "",
       opciones,
-      correcta: q?.correct_answer ?? null, // útil si después querés marcar la correcta
+      correcta: q?.correct_answer ?? null,
       categoria: q?.category ?? null,
       dificultad: q?.difficulty ?? null,
     };

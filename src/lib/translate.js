@@ -1,28 +1,44 @@
 const BASE = "https://api.mymemory.translated.net/get";
 
-/**
- * Traduce un texto con MyMemory (gratis, sin API key).
- * Ojo: tiene rate limits. Para 10-40 strings anda bien.
- */
+const memo = new Map();
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
 export async function translateText(text, from = "en", to = "es") {
   if (!text) return text;
+  const key = `${from}|${to}|${text}`;
+  if (memo.has(key)) return memo.get(key);
+
+  await sleep(120);
+
   const url = `${BASE}?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(`${from}|${to}`)}`;
-
-  // Evitá cachear en dev para ver cambios al instante
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) return text; // fallback al original
-
-  const json = await res.json().catch(() => null);
-  const translated = json?.responseData?.translatedText;
-  return translated || text;
+  console.log(url)
+  try {
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) {
+      memo.set(key, text);
+      return text;
+    }
+    const json = await res.json().catch(() => null);
+    const translated = json?.responseData?.translatedText || text;
+    memo.set(key, translated);
+    return translated;
+  } catch {
+    memo.set(key, text);
+    return text;
+  }
 }
 
-/**
- * Traduce un array de strings en paralelo.
- * Si alguna falla, devolvemos el original para ese índice.
- */
 export async function translateArray(arr, from = "en", to = "es") {
   if (!Array.isArray(arr)) return arr;
-  const results = await Promise.allSettled(arr.map((s) => translateText(s, from, to)));
-  return results.map((r, i) => (r.status === "fulfilled" && r.value ? r.value : arr[i]));
+
+  const uniques = [...new Set(arr)];
+
+  const pairs = [];
+  for (const s of uniques) {
+    const t = await translateText(s, from, to);
+    pairs.push([s, t]);
+  }
+  const dict = Object.fromEntries(pairs);
+
+  return arr.map(s => dict[s] ?? s);
 }

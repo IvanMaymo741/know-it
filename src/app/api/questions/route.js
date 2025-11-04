@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { normalizeQuestions } from "@/lib/normalize";
 import { translateText, translateArray } from "@/lib/translate";
 
-// Shuffle simple para no dejar siempre la última como correcta
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -17,8 +16,8 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get("category") || "10";
     const limit    = searchParams.get("limit") || "10";
-    const difficulty = searchParams.get("difficulty") || "medium"; //easy medium hard
-    const lang     = (searchParams.get("lang") || "es").toLowerCase(); // permitir ?lang=es/en
+    const difficulty = searchParams.get("difficulty") || "medium";
+    const lang     = (searchParams.get("lang") || "es").toLowerCase();
 
     const base = process.env.QUESTIONS_API_BASE;
     if (!base) {
@@ -27,8 +26,7 @@ export async function GET(request) {
         { status: 500 }
       );
     }
-
-    // OpenTDB ej: https://opentdb.com/api.php?category=10&amount=10&type=multiple&difficulty=medium
+    
     const url = `${base}?category=${encodeURIComponent(category)}&amount=${encodeURIComponent(limit)}&type=multiple&difficulty=${encodeURIComponent(difficulty)}`;
     const res = await fetch(url, { cache: "no-store" });
 
