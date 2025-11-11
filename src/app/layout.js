@@ -29,16 +29,16 @@ export default function RootLayout({ children }) {
       <body className={`${geistSans.variable} ${geistMono.variable} ${fredoka.variable}`}>
         <div className="app-shell">
           <div className="watermarks" aria-hidden>
-            <span className="qmark" style={{ left: "10%", top: "20%", fontSize: 200 }}>?</span>
-            <span className="qmark" style={{ left: "30%", top: "70%", fontSize: 160 }}>?</span>
-            <span className="qmark" style={{ left: "60%", top: "10%", fontSize: 220 }}>?</span>
-            <span className="qmark" style={{ left: "80%", top: "50%", fontSize: 140 }}>?</span>
-            <span className="qmark" style={{ left: "50%", top: "40%", fontSize: 180 }}>?</span>
+            <span className="qmark" style={{ left: '10%', top: '20%', fontSize: 200 }}>?</span>
+            <span className="qmark" style={{ left: '30%', top: '70%', fontSize: 160 }}>?</span>
+            <span className="qmark" style={{ left: '60%', top: '10%', fontSize: 220 }}>?</span>
+            <span className="qmark" style={{ left: '80%', top: '50%', fontSize: 140 }}>?</span>
+            <span className="qmark" style={{ left: '50%', top: '40%', fontSize: 180 }}>?</span>
           </div>
 
           <header className="site-header">
             <div className="container header-inner center-brand">
-              <div style={{ textAlign: "center" }}>
+              <div style={{ textAlign: 'center' }}>
                 <Link href="/" className="brand center">Know-it</Link>
                 <div className="brand-subtitle">Juegos · Preguntas</div>
               </div>
@@ -55,3 +55,4 @@ export default function RootLayout({ children }) {
     </html>
   );
 }
+ 

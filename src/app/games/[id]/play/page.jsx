@@ -80,34 +80,31 @@ export default function PlayPage() {
   if (!session) return <main style={{ padding: 16 }}>{msg || "No hay sesión"}</main>;
 
   return (
-    <main style={{ padding: 16, maxWidth: 720 }}>
-      <h1>Jugando: {gameId}</h1>
-      <p>
-        Sesión: {session.id} · Puntaje: <strong>{session.scoreTotal}</strong>
-      </p>
-      {msg && <p>{msg}</p>}
+    <main className="container" style={{ paddingTop: 8 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+        <h1 style={{ margin: 0 }}>Jugando: {gameId}</h1>
+        <div style={{ color: 'var(--muted)' }}>Sesión: {session.id} · Puntaje: <strong>{session.scoreTotal}</strong></div>
+      </div>
+
+      {msg && <p style={{ color: 'var(--accent-2)' }}>{msg}</p>}
 
       {!current ? (
-        <div style={{ border: "1px solid #eee", padding: 16, borderRadius: 8 }}>
+        <div className="card">
           <h2>¡Fin del juego!</h2>
-          <p>
-            Puntaje final: <strong>{session.scoreTotal}</strong>
-          </p>
-
-          <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+          <p>Puntaje final: <strong>{session.scoreTotal}</strong></p>
+          <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
             <button onClick={() => start()}>🔁 Re-jugar</button>
-            <button onClick={() => router.push("/games")}>🏠 Volver a juegos</button>
+            <button onClick={() => router.push('/games')} className="ghost">🏠 Volver a juegos</button>
           </div>
         </div>
       ) : (
-        <div style={{ border: "1px solid #eee", padding: 16, borderRadius: 8 }}>
-          <h3>
-            Pregunta {current.order} — ({current.points} pts)
-          </h3>
+        <div className="question-area">
+          <h3 style={{ marginTop: 0 }}>Pregunta {current.order} — <span style={{ color: 'var(--muted)' }}>({current.points} pts)</span></h3>
           <p style={{ fontSize: 18 }}>{current.question.text}</p>
-          <ul style={{ listStyle: "none", padding: 0 }}>
+
+          <ul className="options-list">
             {current.question.options.map((opt, i) => (
-              <li key={i} style={{ marginBottom: 8 }}>
+              <li key={i}>
                 <button onClick={() => answer(i)}>{opt}</button>
               </li>
             ))}

@@ -18,12 +18,12 @@ export default async function Home({ searchParams }) {
       ? Object.fromEntries(spRaw)
       : (spRaw ?? {});
 
-  const category   = spObj.category   ?? "10";
-  const limit      = spObj.limit      ?? "10";
+  const category = spObj.category ?? "10";
+  const limit = spObj.limit ?? "10";
   const difficulty = spObj.difficulty ?? "medium";
 
   const categories = [
-    {id: "9", name: "Conocimiento General"},
+    { id: "9", name: "Conocimiento General" },
     { id: "10", name: "Libros" },
     { id: "11", name: "Peliculas" },
     { id: "12", name: "Musica" },
@@ -42,39 +42,49 @@ export default async function Home({ searchParams }) {
   const data = await fetchQuestions(category, limit, difficulty);
 
   return (
-    <main style={{ padding: 16 }}>
-      <h1 style={{ marginTop: 0 }}>Debug preguntas</h1>
+    <main>
+      <div style={{ textAlign: "center", marginTop: 8 }}>
+        <h1 style={{ margin: 0 }}>Preguntas</h1>
+        <p style={{ color: "var(--muted)", marginTop: 8 }}>Usa los filtros para consultar preguntas por categoría, cantidad y dificultad. Puedes explorar los datos devueltos abajo.</p>
+      </div>
 
-      <form action="/" method="GET" style={{ display: "grid", gap: 8, maxWidth: 480, marginBottom: 16 }}>
-        <label>
-          Categoría:{" "}
-          <select name="category" defaultValue={category}>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
-        </label>
+      <div style={{ display: "flex", justifyContent: "center", marginTop: 18 }}>
+        <form action="/" method="GET" className="card kahoot-form kahoot-font" style={{ display: "grid", gap: 12, maxWidth: 640 }}>
+          <label>
+            Categoría:
+            <select name="category" defaultValue={category} className="kahoot-select">
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </label>
 
-        <label>
-          Cantidad:{" "}
-          <input name="limit" defaultValue={limit} />
-        </label>
+          <label>
+            Cantidad:
+            <input name="limit" defaultValue={limit} type="number" />
+          </label>
 
-        <label>
-          Dificultad:{" "}
-          <select name="difficulty" defaultValue={difficulty}>
-            {difficulties.map((d) => (
-              <option key={d.id} value={d.id}>{d.name}</option>
-            ))}
-          </select>
-        </label>
+          <label>
+            Dificultad:
+            <select name="difficulty" defaultValue={difficulty} className="kahoot-select">
+              {difficulties.map((d) => (
+                <option key={d.id} value={d.id}>{d.name}</option>
+              ))}
+            </select>
+          </label>
 
-        <button type="submit">Consultar</button>
-      </form>
+          <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
+            <button type="submit">Consultar</button>
+          </div>
+        </form>
+      </div>
 
-      <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", border: "1px solid #eee", padding: 12, borderRadius: 8 }}>
-        {JSON.stringify(data, null, 2)}
-      </pre>
+      <div style={{ display: "flex", justifyContent: "center" }}>
+        <div style={{ maxWidth: 900, width: "100%" }}>
+          <div className="json-fun-header"><span style={{ fontSize: 20 }}>🧸</span><strong>Datos</strong><span style={{ color: "var(--muted)" }}> — ¡diviértete explorando!</span></div>
+          <div className="json-box">{JSON.stringify(data, null, 2)}</div>
+        </div>
+      </div>
     </main>
   );
 }
