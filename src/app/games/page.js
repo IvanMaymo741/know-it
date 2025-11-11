@@ -9,8 +9,12 @@ async function createGameQuick(data) {
   const category   = data.get("category") || "10";
   const difficulty = data.get("difficulty") || "medium";
   const amount     = data.get("amount") || "5";
+  // Construir base absoluto usando headers para evitar `undefined`
+  const hdrs = await headers();
+  const host = hdrs.get("host");
+  const protocol = host?.includes("localhost") ? "http" : "https";
+  const base = `${protocol}://${host}`;
 
-  const base = process.env.NEXT_PUBLIC_BASE_URL;
   const res = await fetch(`${base}/api/games`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -47,10 +51,14 @@ export default async function GamesPage() {
   return (
     <main>
       <div className="container">
-        <h1>Juegos</h1>
+        <div style={{ textAlign: 'center', marginTop: 8 }}>
+          <h1 style={{ margin: 0 }}>Juegos</h1>
+          <p style={{ color: 'var(--muted)', marginTop: 8 }}>Crea juegos rápidos con preguntas automáticas o explora los existentes.</p>
+        </div>
 
-        <div className="card" style={{ maxWidth: 640, marginTop: 12 }}>
-          <form action={createGameQuick} className="grid">
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <div className="card" style={{ maxWidth: 640, marginTop: 12 }}>
+            <form action={createGameQuick} className="grid">
             <input name="title" placeholder="Título" defaultValue="Know-It Demo" />
             <div style={{ display: 'flex', gap: 8 }}>
               <select name="category" defaultValue="10">
@@ -72,6 +80,7 @@ export default async function GamesPage() {
               <Link href="/">Ir a preguntas</Link>
             </div>
           </form>
+          </div>
         </div>
 
         <h2 style={{ marginTop: 24 }}>Listado</h2>
