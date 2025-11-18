@@ -9,8 +9,12 @@ async function createGameQuick(data) {
   const category   = data.get("category") || "10";
   const difficulty = data.get("difficulty") || "medium";
   const amount     = data.get("amount") || "5";
+  // Construir base absoluto usando headers para evitar `undefined`
+  const hdrs = await headers();
+  const host = hdrs.get("host");
+  const protocol = host?.includes("localhost") ? "http" : "https";
+  const base = `${protocol}://${host}`;
 
-  const base = process.env.NEXT_PUBLIC_BASE_URL;
   const res = await fetch(`${base}/api/games`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -45,37 +49,57 @@ export default async function GamesPage() {
   const games = await fetchGames();
 
   return (
-    <main style={{ padding: 16 }}>
-      <h1>Juegos</h1>
+    <main>
+      <div className="container">
+        <div style={{ textAlign: 'center', marginTop: 8 }}>
+          <h1 style={{ margin: 0 }}>Juegos</h1>
+          <p style={{ color: 'var(--muted)', marginTop: 8 }}>Crea juegos rápidos con preguntas automáticas o explora los existentes.</p>
+        </div>
 
-      <form action={createGameQuick} style={{ display: "grid", gap: 8, maxWidth: 480 }}>
-        <input name="title" placeholder="Título" defaultValue="Know-It Demo" />
-        <select name="category" defaultValue="10">
-          <option value="10">Ciencia</option>
-          <option value="11">Historia</option>
-          <option value="12">Deportes</option>
-          <option value="13">Arte</option>
-          <option value="14">Entretenimiento</option>
-        </select>
-        <select name="difficulty" defaultValue="medium">
-          <option value="easy">Fácil</option>
-          <option value="medium">Media</option>
-          <option value="hard">Difícil</option>
-        </select>
-        <input name="amount" type="number" min="1" max="20" defaultValue="5" />
-        <button type="submit">Crear juego (auto)</button>
-      </form>
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <div className="card" style={{ maxWidth: 640, marginTop: 12 }}>
+            <form action={createGameQuick} className="grid">
+            <input name="title" placeholder="Título" defaultValue="Know-It Demo" />
+            <div style={{ display: 'flex', gap: 8 }}>
+              <select name="category" defaultValue="10">
+                <option value="10">Ciencia</option>
+                <option value="11">Historia</option>
+                <option value="12">Deportes</option>
+                <option value="13">Arte</option>
+                <option value="14">Entretenimiento</option>
+              </select>
+              <select name="difficulty" defaultValue="medium">
+                <option value="easy">Fácil</option>
+                <option value="medium">Media</option>
+                <option value="hard">Difícil</option>
+              </select>
+              <input name="amount" type="number" min="1" max="20" defaultValue="5" style={{ width: 96 }} />
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button type="submit">Crear juego (auto)</button>
+              <Link href="/">Ir a preguntas</Link>
+            </div>
+          </form>
+          </div>
+        </div>
 
-      <h2 style={{ marginTop: 24 }}>Listado</h2>
-      <ul>
-        {games.map(g => (
-          <li key={g.id}>
-            <strong>{g.title}</strong> — {g.items.length} preguntas — {g.totalPoints} pts ·{" "}
-            <Link href={`/games/${g.id}/play`}>Jugar</Link> ·{" "}
-            <Link href={`/api/games/${g.id}`}>Ver JSON</Link>
-          </li>
-        ))}
-      </ul>
+        <h2 style={{ marginTop: 24 }}>Listado</h2>
+        <ul className="game-list">
+          {games.map(g => (
+            <li key={g.id} className="game-card">
+              <div>
+                <strong>{g.title}</strong>
+                <div style={{ color: 'var(--muted)', fontSize: 13 }}>{g.items.length} preguntas · {g.totalPoints} pts</div>
+              </div>
+
+              <div style={{ display: 'flex', gap: 8 }}>
+                <Link href={`/games/${g.id}/play`}><button>Jugar</button></Link>
+                <Link href={`/api/games/${g.id}`}><button className="ghost">JSON</button></Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
     </main>
   );
 }
