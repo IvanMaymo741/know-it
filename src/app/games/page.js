@@ -9,7 +9,6 @@ async function createGameQuick(data) {
   const category   = data.get("category") || "10";
   const difficulty = data.get("difficulty") || "medium";
   const amount     = data.get("amount") || "5";
-  // Construir base absoluto usando headers para evitar `undefined`
   const hdrs = await headers();
   const host = hdrs.get("host");
   const protocol = host?.includes("localhost") ? "http" : "https";
@@ -26,14 +25,11 @@ async function createGameQuick(data) {
   });
 
   if (!res.ok) throw new Error("No se pudo crear el juego");
-
-  // 👇 fuerza que /games se vuelva a renderizar con datos frescos
   revalidatePath("/games");
 }
 
 
 async function fetchGames() {
-  // ✅ también absoluto acá
   const hdrs = await headers();
   const host = hdrs.get("host");
   const protocol = host?.includes("localhost") ? "http" : "https";
@@ -59,6 +55,7 @@ export default async function GamesPage() {
         <div style={{ display: 'flex', justifyContent: 'center' }}>
           <div className="card" style={{ maxWidth: 640, marginTop: 12 }}>
             <form action={createGameQuick} className="grid">
+            <span>Tu nuevo juego</span>
             <input name="title" placeholder="Título" defaultValue="Know-It Demo" />
             <div style={{ display: 'flex', gap: 8 }}>
               <select name="category" defaultValue="10">
@@ -77,7 +74,7 @@ export default async function GamesPage() {
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <button type="submit">Crear juego (auto)</button>
-              <Link href="/">Ir a preguntas</Link>
+              Ir a preguntas
             </div>
           </form>
           </div>
@@ -95,6 +92,9 @@ export default async function GamesPage() {
               <div style={{ display: 'flex', gap: 8 }}>
                 <Link href={`/games/${g.id}/play`}><button>Jugar</button></Link>
                 <Link href={`/api/games/${g.id}`}><button className="ghost">JSON</button></Link>
+                <span>
+                  Compartilo! {`${process.env.BASE_URL}games/${g.id}/play`}
+                </span>
               </div>
             </li>
           ))}
